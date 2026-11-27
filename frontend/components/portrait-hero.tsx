@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import portrait from "@/public/nafiz.webp";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { identity } from "@/lib/identity";
@@ -50,10 +51,11 @@ export function PortraitHero() {
             // 960x2051 WebP (128 KB) derived from the 1286x2747 original. The
             // frame never renders wider than ~460 CSS px, so this covers a 2x
             // display exactly.
-            src="/nafiz.webp"
+            src={portrait}
             alt={`${identity.name}, ${identity.title}`}
             fill
             priority
+            unoptimized
             sizes="(max-width: 640px) 340px, (max-width: 1024px) 400px, 460px"
             className="object-cover object-top"
           />

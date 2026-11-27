@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import potatoDiseaseChart from "@/public/projects/potato-disease-chart.webp";
 import { useMemo } from "react";
 
 /** A deterministic 32-bit hash used to derive procedural posters. */
@@ -87,10 +88,11 @@ export function ProjectPoster({
         }
       >
         <Image
-          src={imageUrl}
+          src={imageUrl === "/projects/potato-disease-chart.webp" ? potatoDiseaseChart : imageUrl}
           alt={`${title} — project figure`}
           fill
           priority={priority}
+          unoptimized
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 45vw, 30vw"
           className="object-cover"
         />

@@ -4,8 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
  * The suite runs against a dev server on port 3000. If one is already running
  * it is reused; otherwise Playwright starts it and shuts it down afterwards.
  *
- * The backend must be running separately on port 8000 — the pages render real
- * project data, and an empty API would make the layout assertions meaningless.
+ * Portfolio data is local. Interaction tests mock write endpoints so no
+ * backend is needed and no contact messages are sent.
  */
 export default defineConfig({
   testDir: "./tests",
@@ -20,7 +20,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: { ...devices["Desktop Chrome"], channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL },
     },
   ],
   webServer: {

@@ -86,8 +86,8 @@ npm run dev
 ## Personalize
 
 1. Open `frontend/lib/identity.ts` and replace `name`, `title`, `tagline`, `email`, `github`, `linkedin`, `resumeUrl`, `initials`, `location`.
-2. Drop your real resume PDF at `frontend/public/resume.pdf`.
-3. Edit `backend/app/db/seed.py` to swap in your real projects and blog posts (or create them through the admin endpoints once you build a UI).
+2. Update the public résumé facts in `frontend/lib/data/resume.ts`. The `/resume` page has a **Print / save PDF** button and a light print layout. The original CV documents in `CV's/` and CV/résumé files are ignored by Git; the website does not depend on them being deployed.
+3. Update `frontend/lib/data/projects.ts` and `frontend/lib/data/skills.ts` for the website, and keep fresh-database seeds in `backend/app/db/seed.py` aligned. The November 2026 snapshot includes 19 original public GitHub projects and 72 CV/repository-supported skills. Existing databases are not overwritten by seeding.
 4. Update `.env` (backend) with real `JWT_SECRET_KEY`, `ADMIN_INITIAL_PASSWORD`, SMTP settings, and `CORS_ORIGINS` for your deployed domain.
 
 ## API endpoints
@@ -142,12 +142,17 @@ The startup hook will create tables and seed data automatically. For production,
 ## Responsive tests
 
 The layout is checked at 320, 375, 414, 768, 1024, 1440 and 1920px against every
-page. With the backend running on port 8000:
+page. Interaction regressions cover navigation, theme transitions, reduced
+motion, search, and demo uploads. The backend is not required: portfolio data
+is local and tests intercept write requests.
 
 ```powershell
 cd frontend
 npx playwright test
 ```
+
+To use an installed Google Chrome instead of Playwright's bundled Chromium,
+set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before running the tests.
 
 Each page is asserted to have no horizontal overflow, no text under 11px, and —
 on touch viewports only — no tap target under 38px tall.
@@ -277,5 +282,5 @@ that calls `notFound()`, which turns real 404s into soft 404s. See the note in
 - [ ] `RUN_STARTUP_MIGRATIONS=false` once the database is seeded.
 - [ ] `python scripts/check_links.py` passes.
 - [ ] `/projects/does-not-exist` returns 404, not 200.
-- [ ] Real résumé PDF present at `frontend/public/resume.pdf`.
+- [ ] Public résumé facts are current and `/resume` prints correctly without private CV files.
 - [ ] `pip-audit` and `npm audit` run clean.

@@ -1,79 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { identity } from "@/lib/identity";
 
-/**
- * An animated console that plays back a realistic model-training and inference
- * session. It replaces the generic shell terminal: instead of `whoami` and
- * `ls`, it shows checkpoint loading, tensor shapes, epoch metrics, and a
- * softmax output -- the things a reviewer from an ML team actually recognises.
- *
- * The transcript is fictional but internally consistent: the reported accuracy,
- * class count, and tensor shapes all match the potato-disease classifier that
- * is the portfolio's lead project.
- */
+/** Animated, illustrative project workflows supplied by the selected capability. */
 
 export type ConsoleLine = {
   prompt: "$" | ">>>";
   cmd: string;
   out?: string[];
 };
-
-/** Inline markup tags: {cyan:…} {green:…} {violet:…} {warn:…} {dim:…} */
-const DEFAULT_SCRIPT: ConsoleLine[] = [
-  {
-    prompt: "$",
-    cmd: "python -m vision.infer --checkpoint leafnet-v3.pt",
-    out: [
-      "{dim:[00:00]} loading checkpoint {cyan:leafnet-v3.pt} {dim:(18.4 MB)}",
-      "{dim:[00:01]} device = {violet:cuda:0} · precision = {violet:float32}",
-      "{green:✓} model ready — {violet:2,318,915} parameters",
-    ],
-  },
-  {
-    prompt: ">>>",
-    cmd: "model.summary()",
-    out: [
-      "input          {violet:[1, 3, 224, 224]}",
-      "conv_block_1   {violet:[1, 32, 112, 112]}   {dim:896 params}",
-      "conv_block_2   {violet:[1, 64,  56,  56]}   {dim:18,496 params}",
-      "conv_block_3   {violet:[1, 128, 28,  28]}   {dim:73,856 params}",
-      "global_pool    {violet:[1, 128]}",
-      "classifier     {violet:[1, 7]}              {dim:903 params}",
-    ],
-  },
-  {
-    prompt: ">>>",
-    cmd: "trainer.fit(epochs=30)",
-    out: [
-      "epoch 10/30  loss {cyan:0.284}  val_acc {green:0.912}  {dim:───────░░░}",
-      "epoch 20/30  loss {cyan:0.121}  val_acc {green:0.958}  {dim:████████░░}",
-      "epoch 30/30  loss {cyan:0.067}  val_acc {green:0.974}  {dim:██████████}",
-      "{green:✓} best checkpoint saved — val_acc {green:0.974}",
-    ],
-  },
-  {
-    prompt: ">>>",
-    cmd: 'predict("field_sample_014.jpg")',
-    out: [
-      "preprocess → resize(224) → normalize(imagenet)",
-      "{green:Potato — Late Blight}      {green:0.964}  {dim:████████████████░}",
-      "Potato — Early Blight     {cyan:0.021}  {dim:▌}",
-      "Healthy Leaf              {dim:0.009}",
-      "{dim:inference time: 31 ms · batch size: 1}",
-    ],
-  },
-  {
-    prompt: "$",
-    cmd: "curl -s localhost:8000/api/health",
-    out: [
-      '{dim:{} "status": {green:"ok"}, "database": {green:"up"} {dim:}}',
-      "{green:✓} serving {cyan:16} projects · {cyan:54} tracked skills",
-    ],
-  },
-];
 
 const USER = identity.name.split(" ").pop()?.toLowerCase() || "nayem";
 
@@ -122,32 +60,25 @@ function TrafficLights() {
 }
 
 export function InferenceConsole({
-  script = DEFAULT_SCRIPT,
-  host = "leafnet",
-  status = "val_acc 0.974 · f1 0.968",
+  script,
+  host = "workflow",
   className,
 }: {
   /** Transcript to play. Changing it restarts the animation from the top. */
-  script?: ConsoleLine[];
+  script: ConsoleLine[];
   /** Shown in the title bar after the username. */
   host?: string;
-  /** Right-hand text in the status bar. */
-  status?: string;
   className?: string;
-} = {}) {
+}) {
   const [executed, setExecuted] = useState<{ line: ConsoleLine; out: string[] }[]>([]);
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<"typing" | "running" | "output" | "done">("typing");
   const [typed, setTyped] = useState("");
   const [outIdx, setOutIdx] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const current = script[step];
-
-  useEffect(() => {
-    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   // Selecting a different capability swaps the transcript; reset so the new
   // one types from the beginning rather than resuming mid-way.
@@ -208,12 +139,6 @@ export function InferenceConsole({
     }
   }, [executed, typed, outIdx]);
 
-  const lineCount = useMemo(() => {
-    let n = executed.reduce((acc, e) => acc + 1 + e.out.length, 0);
-    if (current && phase !== "done") n += 1 + outIdx;
-    return n;
-  }, [executed, current, phase, outIdx]);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -222,7 +147,7 @@ export function InferenceConsole({
       className={`model-card overflow-hidden font-mono shadow-glow-cyan ${className ?? ""}`}
     >
       {/* Title bar */}
-      <div className="grid grid-cols-[auto,1fr,auto] items-center gap-3 border-b border-line/10 bg-surface/[0.04] px-4 py-2.5">
+      <div className="grid grid-cols-[auto,1fr] items-center gap-3 border-b border-line/10 bg-surface/[0.04] px-4 py-2.5">
         <TrafficLights />
         <div className="flex min-w-0 items-center justify-center gap-1.5 truncate text-[11px] text-ink-200">
           <span className="text-accent-green">{USER}</span>
@@ -230,7 +155,6 @@ export function InferenceConsole({
           <span className="text-accent-soft">{host}</span>
           <span className="hidden text-ink-300 sm:inline">— inference session</span>
         </div>
-        <span className="shrink-0 text-[11px] text-ink-300">py3.11</span>
       </div>
 
       {/* Transcript */}
@@ -275,18 +199,6 @@ export function InferenceConsole({
         )}
       </div>
 
-      {/* Status bar */}
-      <div className="grid grid-cols-[auto,1fr,auto] items-center gap-2 border-t border-line/10 bg-ink-950/60 px-3 py-2 text-[11px] text-ink-300 sm:px-4">
-        <div className="flex items-center gap-2">
-          <span
-            className="status-dot bg-accent-green"
-            style={{ boxShadow: "0 0 8px rgba(74,222,128,0.8)" }}
-          />
-          <span className="text-ink-200">gpu ready</span>
-        </div>
-        <div className="truncate text-center">{status}</div>
-        <div className="tabular text-right">L{lineCount}</div>
-      </div>
     </motion.div>
   );
 }

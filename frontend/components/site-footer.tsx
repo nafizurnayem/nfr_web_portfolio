@@ -22,15 +22,6 @@ export function SiteFooter() {
           >
             {identity.email}
           </a>
-          <p className="mt-4">
-            <span className="availability-banner">
-              <span
-                className="status-dot bg-accent-green"
-                style={{ boxShadow: "0 0 8px rgba(74,222,128,0.9)" }}
-              />
-              Open to work
-            </span>
-          </p>
         </div>
 
         <div>
@@ -73,22 +64,13 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
-            <li>
-              <a
-                className="cursor-pointer text-ink-100 transition-colors hover:text-accent-soft"
-                href={identity.resumeUrl}
-                download
-              >
-                /resume.pdf
-              </a>
-            </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-line/10">
         <div className="mx-auto flex max-w-shell flex-col gap-2 px-5 py-4 font-mono text-xs text-ink-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 2xl:px-12">
-          <span>Built with Next.js, FastAPI and PyTorch.</span>
+          <span>Built with Next.js and FastAPI.</span>
           <span>© {new Date().getFullYear()} {identity.name}</span>
         </div>
       </div>

@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV !== "production";
 // silently blocks its own API.
 function apiOrigin() {
   const raw = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  if (!raw) return "";
+  if (!raw) return isDev ? "http://localhost:8000" : "";
   try {
     return new URL(raw).origin;
   } catch {
@@ -69,12 +69,6 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      {
-        // The résumé is a static asset that changes rarely; let browsers and
-        // CDNs cache it instead of re-downloading on every visit.
-        source: "/resume.pdf",
-        headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }],
-      },
     ];
   },
 };

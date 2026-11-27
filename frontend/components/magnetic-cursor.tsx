@@ -16,7 +16,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
  */
 export function MagneticCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(true);
   const [hover, setHover] = useState(false);
   const [pressed, setPressed] = useState(false);
 
@@ -29,14 +29,26 @@ export function MagneticCursor() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (!mq.matches) return;
-    setEnabled(true);
-    document.documentElement.classList.add("custom-cursor");
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let positioned = false;
+    setEnabled(mq.matches);
+
+    function onPreferenceChange() {
+      setEnabled(mq.matches);
+      if (!mq.matches) onLeave();
+    }
 
     function onMove(e: PointerEvent) {
+      if (!mq.matches || e.pointerType !== "mouse") return;
+      if (!positioned) {
+        sx.jump(e.clientX);
+        sy.jump(e.clientY);
+        positioned = true;
+      }
       x.set(e.clientX);
       y.set(e.clientY);
+      setHidden(false);
+      document.documentElement.classList.add("custom-cursor");
       const target = e.target as Element | null;
       if (target !== lastTarget.current) {
         lastTarget.current = target;
@@ -47,6 +59,7 @@ export function MagneticCursor() {
       }
     }
     function onDown() {
+      if (!mq.matches) return;
       setPressed(true);
     }
     function onUp() {
@@ -54,26 +67,30 @@ export function MagneticCursor() {
     }
     function onLeave() {
       setHidden(true);
-    }
-    function onEnter() {
-      setHidden(false);
+      setPressed(false);
+      positioned = false;
+      document.documentElement.classList.remove("custom-cursor");
     }
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
     document.addEventListener("mouseleave", onLeave);
-    document.addEventListener("mouseenter", onEnter);
+    window.addEventListener("blur", onLeave);
+    window.addEventListener("pointercancel", onUp);
+    mq.addEventListener("change", onPreferenceChange);
 
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       document.removeEventListener("mouseleave", onLeave);
-      document.removeEventListener("mouseenter", onEnter);
+      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("pointercancel", onUp);
+      mq.removeEventListener("change", onPreferenceChange);
       document.documentElement.classList.remove("custom-cursor");
     };
-  }, [x, y]);
+  }, [x, y, sx, sy]);
 
   if (!enabled) return null;
 
@@ -91,10 +108,12 @@ export function MagneticCursor() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[100] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
+      className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full bg-accent"
       style={{
         x: sx,
         y: sy,
+        translateX: "-50%",
+        translateY: "-50%",
         opacity: hidden ? 0 : 1,
       }}
       animate={{

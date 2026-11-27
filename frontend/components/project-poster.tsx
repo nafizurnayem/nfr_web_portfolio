@@ -35,6 +35,7 @@ const KIND_BY_CATEGORY: Record<string, "ai" | "iot" | "web" | "data" | "ui" | "d
   "IoT & Robotics": "iot",
   "Full-Stack Web": "web",
   "Academic / Coursework": "ui",
+  "Tools & Utilities": "ui",
 };
 
 /**

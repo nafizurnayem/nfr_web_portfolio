@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 /**
  * "What I can build for you" — capabilities on one side, a live terminal on the
  * other, wired together: selecting a capability replays the console with that
- * discipline's own session.
+ * discipline's illustrative project workflow.
  *
  * Implemented as a real tablist rather than a set of styled divs, so keyboard
  * users get arrow-key navigation and screen readers are told which panel each
@@ -29,7 +29,6 @@ type Capability = {
   icon: IconName;
   accent: Accent;
   host: string;
-  status: string;
   script: ConsoleLine[];
 };
 
@@ -56,165 +55,150 @@ const ACCENTS: Record<Accent, { text: string; ring: string; dot: string; edge: s
 
 const CAPABILITIES: Capability[] = [
   {
-    id: "vision",
-    label: "Computer vision",
-    title: "Computer vision systems",
-    body: "Custom CNNs, OpenCV pipelines, detection and segmentation. I train the model, measure it honestly, and wrap it in an API you can actually call.",
-    items: [
-      "Image classification & detection",
-      "OpenCV preprocessing pipelines",
-      "Model evaluation & error analysis",
+    "id": "vision",
+    "label": "Computer vision",
+    "title": "Computer vision & AI integration",
+    "body": "Camera-based tools, OpenCV preprocessing, and hosted AI integration: document digitization, gesture controls, and model experiments.",
+    "items": [
+      "Document capture & AI-assisted transcription",
+      "MediaPipe hand tracking & gesture input",
+      "CNN and YOLOv8 experiments"
     ],
-    icon: "vision",
-    accent: "cyan",
-    host: "leafnet",
-    status: "val_acc 0.974 · f1 0.968",
-    script: [
+    "icon": "vision",
+    "accent": "cyan",
+    "host": "smart-lamp",
+    "script": [
       {
-        prompt: "$",
-        cmd: "python -m vision.train --config leafnet.yaml",
-        out: [
-          "{dim:[00:00]} dataset {cyan:plantvillage/potato} · {violet:2,152} images",
-          "{dim:[00:01]} augment  flip · rotate15 · colour-jitter",
-          "{green:✓} model built — {violet:2,318,915} parameters",
-        ],
+        "prompt": "$",
+        "cmd": "python -m smart_lamp.cli dashboard",
+        "out": [
+          "{dim:Illustrative workflow — Smart Lamp}",
+          "{cyan:capture} → {cyan:preprocess} → {violet:Gemini} → {green:export}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: "model.summary()",
-        out: [
-          "input          {violet:[1, 3, 224, 224]}",
-          "conv_block_1   {violet:[1, 32, 112, 112]}   {dim:896 params}",
-          "conv_block_2   {violet:[1, 64,  56,  56]}   {dim:18,496 params}",
-          "conv_block_3   {violet:[1, 128, 28,  28]}   {dim:73,856 params}",
-          "classifier     {violet:[1, 7]}              {dim:903 params}",
-        ],
+        "prompt": ">>>",
+        "cmd": "preprocess(document_image)",
+        "out": [
+          "{cyan:OpenCV} · crop, orient, and prepare document input",
+          "{dim:Check capture quality before AI processing}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: "trainer.fit(epochs=30)",
-        out: [
-          "epoch 10/30  loss {cyan:0.284}  val_acc {green:0.912}  {dim:───────░░░}",
-          "epoch 20/30  loss {cyan:0.121}  val_acc {green:0.958}  {dim:████████░░}",
-          "epoch 30/30  loss {cyan:0.067}  val_acc {green:0.974}  {dim:██████████}",
-          "{green:✓} best checkpoint saved — val_acc {green:0.974}",
-        ],
+        "prompt": ">>>",
+        "cmd": "read_and_correct(document_image)",
+        "out": [
+          "{violet:Gemini Vision} · transcription and correction",
+          "{dim:Review text and mathematics suggestions}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: 'predict("field_sample_014.jpg")',
-        out: [
-          "{green:Potato — Late Blight}      {green:0.964}  {dim:████████████████░}",
-          "Potato — Early Blight     {cyan:0.021}  {dim:▌}",
-          "Healthy Leaf              {dim:0.009}",
-          "{dim:inference: 31 ms · batch size 1}",
-        ],
-      },
-    ],
+        "prompt": ">>>",
+        "cmd": "export_document(format=\"pdf\")",
+        "out": [
+          "{green:PDF / Word export} · local document storage",
+          "{dim:Access and share through the web dashboard}"
+        ]
+      }
+    ]
   },
   {
-    id: "llm",
-    label: "NLP & LLM",
-    title: "NLP & LLM applications",
-    body: "Retrieval, extraction, and assistant features built on hosted models — with the prompt work, evaluation, and guardrails that keep output reliable.",
-    items: [
-      "Document understanding & OCR repair",
-      "Retrieval-augmented answering",
-      "Structured extraction from text",
+    "id": "iot",
+    "label": "IoT & embedded",
+    "title": "Connected devices & embedded systems",
+    "body": "ESP32 firmware, sensors, displays, and MQTT integrations connecting physical devices with desktop services, mobile apps, and dashboards.",
+    "items": [
+      "ESP32 / ESP8266 firmware & device setup",
+      "MQTT over TLS & Home Assistant",
+      "Flutter apps and Windows/Linux PC agents"
     ],
-    icon: "llm",
-    accent: "violet",
-    host: "docpipe",
-    status: "42 docs · 0 schema failures",
-    script: [
+    "icon": "llm",
+    "accent": "violet",
+    "host": "pico",
+    "script": [
       {
-        prompt: "$",
-        cmd: "python -m docpipe.run --in scans/ --schema invoice.json",
-        out: [
-          "{dim:[00:00]} loaded {violet:42} scans · {violet:118} pages",
-          "{dim:[00:01]} preprocess: deskew · dewarp · denoise",
-          "{green:✓} pipeline ready",
-        ],
+        "prompt": "$",
+        "cmd": "pico.setup(device=\"desktop-01\")",
+        "out": [
+          "{dim:Illustrative workflow — Mini PC Assistant}",
+          "{cyan:ESP32-S3} ↔ {violet:MQTT / TLS} ↔ {cyan:PC agent}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: "pipeline.stages",
-        out: [
-          "1. {cyan:opencv}   perspective correction + adaptive threshold",
-          "2. {cyan:ocr}      raw character recognition",
-          "3. {violet:llm}      context repair + field extraction",
-          "4. {cyan:validate} schema check, retry on failure",
-        ],
+        "prompt": ">>>",
+        "cmd": "telemetry.subscribe(\"desktop-01\")",
+        "out": [
+          "{cyan:CPU / GPU temperatures} · memory · network",
+          "{dim:Update the TFT display and companion app}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: 'extract("invoice_0042.png")',
-        out: [
-          'raw   {dim:Total: 1,4Z0.O0}   {warn:← 3 character errors}',
-          'fixed {green:Total: 1,420.00}  {dim:repaired from context}',
-          '{green:✓} {{ "vendor": "Acme Ltd", "total": 1420.00 }}',
-        ],
+        "prompt": ">>>",
+        "cmd": "power.request(\"wake\")",
+        "out": [
+          "{violet:Wake-on-LAN} · requires PC configuration",
+          "{dim:Desktop service handles graceful shutdown requests}"
+        ]
       },
       {
-        prompt: ">>>",
-        cmd: "report()",
-        out: [
-          "extracted     {green:42/42} documents",
-          "schema valid  {green:42/42} {dim:(0 retries needed)}",
-          "{dim:mean latency 1.9 s/doc}",
-        ],
-      },
-    ],
+        "prompt": ">>>",
+        "cmd": "integrations.list()",
+        "out": [
+          "{green:Flutter companion app}",
+          "{green:Home Assistant dashboards}",
+          "{dim:Windows .NET service · Linux Python agent}"
+        ]
+      }
+    ]
   },
   {
-    id: "stack",
-    label: "Full-stack",
-    title: "Full-stack delivery",
-    body: "FastAPI or Node on the back, Next.js on the front, with validation, rate limiting, and security headers in place from the first commit.",
-    items: [
-      "REST APIs with typed schemas",
-      "Next.js / React interfaces",
-      "Embedded & IoT integrations",
+    "id": "stack",
+    "label": "Full-stack",
+    "title": "Web applications & service platforms",
+    "body": "Next.js interfaces, API-backed workflows, and database authorization, from Reverse Cloud’s bilingual portals to the EverShop customer and admin journeys.",
+    "items": [
+      "Next.js / React interfaces & REST APIs",
+      "Supabase roles and database access policies",
+      "Docker hosting through Cloudflare Tunnel"
     ],
-    icon: "stack",
-    accent: "green",
-    host: "api",
-    status: "all checks passing",
-    script: [
+    "icon": "stack",
+    "accent": "green",
+    "host": "reverse-cloud",
+    "script": [
       {
-        prompt: "$",
-        cmd: "uvicorn app.main:app --host 0.0.0.0 --port 8000",
-        out: [
-          "{dim:[00:00]} tables created · seed data applied",
-          "{dim:[00:01]} CORS locked to {cyan:https://your-domain.com}",
-          "{green:✓} serving {cyan:16} projects · {cyan:54} skills",
-        ],
+        "prompt": "$",
+        "cmd": "reverse_cloud.architecture()",
+        "out": [
+          "{dim:Illustrative workflow — Reverse Cloud}",
+          "{cyan:Next.js} · {violet:FastAPI} · {green:Supabase}"
+        ]
       },
       {
-        prompt: "$",
-        cmd: "curl -s localhost:8000/api/health/ready",
-        out: ['{dim:{} "status": {green:"ok"}, "database": {green:"up"} {dim:}}'],
+        "prompt": ">>>",
+        "cmd": "portal.routes()",
+        "out": [
+          "{cyan:Client} · projects, appointments, payments",
+          "{cyan:Staff} · authorized operational workflows"
+        ]
       },
       {
-        prompt: "$",
-        cmd: "curl -X POST /api/contact -d @bad-payload.json",
-        out: [
-          "{warn:422} field {cyan:email}    not a valid email address",
-          "{warn:422} field {cyan:message}  min length 10",
-          "{dim:submitted values are never echoed back}",
-        ],
+        "prompt": ">>>",
+        "cmd": "access.check(user, database_roles)",
+        "out": [
+          "{violet:Supabase Auth} · server-side role checks",
+          "{dim:Row-level security protects database access}"
+        ]
       },
       {
-        prompt: "$",
-        cmd: "for i in $(seq 1 6); do post /api/contact; done",
-        out: [
-          "1..5  {green:200 ok}",
-          "6     {warn:429 rate limited}  {dim:5/min · 30/hour, per IP}",
-          "{green:✓} validation · limits · headers all enforced",
-        ],
-      },
-    ],
-  },
+        "prompt": ">>>",
+        "cmd": "hosting.describe()",
+        "out": [
+          "{green:Docker services} behind Cloudflare Tunnel",
+          "{dim:Health checks and rollback workflows}"
+        ]
+      }
+    ]
+  }
 ];
 
 function Icon({ name, className }: { name: IconName; className?: string }) {
@@ -383,7 +367,7 @@ export function CapabilityShowcase() {
         })}
 
         <p className="mt-1 px-1 font-mono text-[11px] leading-relaxed text-ink-300">
-          Pick one — the terminal runs that discipline&rsquo;s actual workflow.
+          Pick one to see an illustrative workflow from that discipline.
         </p>
       </div>
 
@@ -400,7 +384,6 @@ export function CapabilityShowcase() {
           key={active.id}
           script={active.script}
           host={active.host}
-          status={active.status}
         />
       </div>
     </div>

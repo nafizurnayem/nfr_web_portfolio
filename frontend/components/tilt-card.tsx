@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useRef, type ReactNode, type CSSProperties } from "react";
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -30,6 +31,7 @@ export function TiltCard({
   style,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   // Normalized pointer position within the element, range [-0.5, 0.5].
   const px = useMotionValue(0);
@@ -44,6 +46,7 @@ export function TiltCard({
   const lift = useSpring(0, { stiffness: 220, damping: 22, mass: 0.5 });
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (reduceMotion || e.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -66,7 +69,17 @@ export function TiltCard({
     lift.set(0);
     gx.set(-200);
     gy.set(-200);
+    py.set(0);
   }
+
+  useEffect(() => {
+    if (!reduceMotion) return;
+    rotateX.jump(0);
+    rotateY.jump(0);
+    lift.jump(0);
+    gx.set(-200);
+    gy.set(-200);
+  }, [reduceMotion, rotateX, rotateY, lift, gx, gy]);
 
   const glowBg = useMotionTemplate`radial-gradient(220px circle at ${gx}px ${gy}px, rgba(34,211,238,0.18), transparent 60%)`;
   const topEdgeOpacity = useTransform(py, [-0.5, 0.5], [0.9, 0.1]);
@@ -76,14 +89,16 @@ export function TiltCard({
       ref={ref}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
+      onPointerCancel={onLeave}
       className={cn(
-        "[transform-style:preserve-3d] [perspective:1000px] will-change-transform",
+        "[transform-style:preserve-3d]",
         className
       )}
       style={{
         rotateX,
         rotateY,
         translateZ: lift,
+        transformPerspective: 1000,
         ...style,
       }}
     >

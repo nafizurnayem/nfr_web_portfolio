@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * The headline's second line, cycling through one phrase per discipline so a
@@ -25,35 +26,20 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 /** Time each phrase is held, in ms. */
 const INTERVAL_MS = 5000;
 
-/**
- * Ordered so the lead specialism shows first.
- *
- * **These must all wrap to the same number of lines**, because the block
- * reserves the height of the tallest and every other phrase then sits in an
- * over-tall box with a visible gap beneath it. Character count is a poor proxy
- * — wrapping depends on word lengths — so measure the rendered line boxes after
- * editing (`Range.selectNodeContents(el).getClientRects().length`) rather than
- * trusting the string length. One earlier phrase was 54 characters, the same as
- * its neighbours, and still wrapped to three lines.
- *
- * This set wraps identically at 375, 414, 768, 1024, 1440 and 1920. At 320px the
- * last two phrases take one line more than the first two, so those two reserve a
- * little extra space on the very smallest screens. Several shorter alternatives
- * were measured and every one of them broke parity at some *other* width, so
- * this is the best available set rather than an oversight. There is still no
- * layout shift at 320 — only slightly more whitespace.
- */
+/** The shared grid reserves space for the longest phrase at each viewport. */
 const PHRASES = [
-  "trains vision models and ships them as real products.",
-  "builds embedded systems that hold up in the real world.",
-  "writes software that other engineers can actually read.",
+  "builds vision tools that connect cameras to useful software.",
+  "connects embedded devices, cloud services, and mobile apps.",
+  "researches battery health and crop disease detection.",
   "builds full-stack web apps from database to interface.",
 ];
 
 export function RotatingHeadline({ className }: { className?: string }) {
   const prefersReducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const containerRef = useRef<HTMLSpanElement>(null);
   const onScreen = useRef(true);
 
@@ -87,10 +73,11 @@ export function RotatingHeadline({ className }: { className?: string }) {
     <span
       ref={containerRef}
       className={`grid ${className ?? ""}`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      tabIndex={0}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       {/*
         Height reservation. Every phrase is laid out in the same grid cell, so

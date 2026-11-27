@@ -68,17 +68,7 @@ export default async function HomePage() {
 
         <div className="relative z-10 grid gap-8 px-5 pb-4 pt-8 sm:gap-10 sm:px-6 sm:pt-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-center lg:gap-12 lg:px-8 xl:grid-cols-[1.25fr,0.75fr] 2xl:grid-cols-[1.35fr,0.65fr]">
           <div className="min-w-0">
-            <Reveal>
-              <p className="availability-banner max-w-full text-[11px] sm:text-xs">
-                <span
-                  className="status-dot bg-accent-green"
-                  style={{ boxShadow: "0 0 8px rgba(74,222,128,0.9)" }}
-                />
-                Available for internships, research collaborations &amp; freelance
-              </p>
-            </Reveal>
-
-            <h1 className="mt-5 break-words font-display text-[clamp(1.9rem,7.5vw,3.65rem)] font-bold leading-[1.06] tracking-tight">
+            <h1 className="break-words font-display text-[clamp(1.9rem,7.5vw,3.65rem)] font-bold leading-[1.06] tracking-tight">
               {/* The name lands first, briskly. */}
               <StaggeredWords
                 text={identity.name}
@@ -106,15 +96,14 @@ export default async function HomePage() {
                 <Link href="/contact" data-cursor="hover" className="btn-ghost w-full cursor-pointer sm:w-auto">
                   Hire me
                 </Link>
-                <a
+                <Link
                   href={identity.resumeUrl}
-                  download
                   data-cursor="hover"
                   className="btn-ghost w-full cursor-pointer sm:w-auto"
                 >
-                  <DownloadIcon />
-                  Résumé
-                </a>
+                  <ResumeIcon />
+                  View résumé
+                </Link>
               </div>
             </Reveal>
 
@@ -138,7 +127,7 @@ export default async function HomePage() {
       <Section
         eyebrow="capabilities"
         title="What I can build for you"
-        description="Three disciplines I take end to end. Pick one and the terminal runs that workflow — the same steps I would run on your project."
+        description="Computer vision, connected devices, and web applications. Pick a discipline to explore an illustrative workflow from my projects."
       >
         <CapabilityShowcase />
       </Section>
@@ -157,21 +146,22 @@ export default async function HomePage() {
                   <span className="text-accent">::</span> background
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-100">
-                  I&rsquo;m a Computer Science student at AIUB. My deepest body of
-                  work is in{" "}
+                  I&rsquo;m a CSE student at AIUB and a research intern at AIRIL.
+                  My work combines{" "}
                   <span className="text-accent-soft">image processing and computer vision</span>{" "}
-                  — training CNNs from scratch, building OpenCV pipelines, and
-                  taking vision models all the way to a running service.
+                  with practical software and hardware integration, from
+                  document digitization to webcam gesture controls.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-200">
-                  Around that I build NLP and LLM applications, robotics on
-                  ESP32 and Raspberry Pi, and the FastAPI + Next.js glue that
-                  turns a research notebook into something a person can use.
+                  I&rsquo;m researching battery state-of-health prediction with
+                  battery-wise validation and SHAP explainability. My ongoing
+                  thesis focuses on Raspberry Pi-based leaf detection and
+                  lightweight models for crop disease classification.
                 </p>
                 <p className="mt-4 flex flex-wrap gap-1.5">
                   <span className="tensor-chip">Dhaka, Bangladesh</span>
                   <span className="tensor-chip">AIUB · CSE</span>
-                  <span className="tensor-chip">open to relocation</span>
+                  <span className="tensor-chip">AIRIL · research intern</span>
                 </p>
               </div>
             </TiltCard>
@@ -305,7 +295,7 @@ function ArrowIcon() {
   );
 }
 
-function DownloadIcon() {
+function ResumeIcon() {
   return (
     <svg
       width="16"
@@ -318,9 +308,8 @@ function DownloadIcon() {
       strokeLinejoin="round"
       aria-hidden
     >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="M7 10l5 5 5-5" />
-      <path d="M12 15V3" />
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 2v6h6M8 13h8M8 17h6" />
     </svg>
   );
 }

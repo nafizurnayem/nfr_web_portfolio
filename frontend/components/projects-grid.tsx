@@ -61,6 +61,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const quickNavRef = useRef<HTMLDivElement>(null);
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -93,15 +94,17 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
   // Keyboard shortcut: "/" focuses the search box (unless already in an input).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "textarea") return;
+      if (e.key === "Escape" && document.activeElement === searchRef.current) {
+        searchRef.current?.blur();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
       if (e.key === "/") {
         e.preventDefault();
         searchRef.current?.focus();
         searchRef.current?.select();
-      }
-      if (e.key === "Escape" && document.activeElement === searchRef.current) {
-        searchRef.current?.blur();
       }
     }
     window.addEventListener("keydown", onKey);
@@ -127,7 +130,12 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
   function scrollToSection(slug: string) {
     const el = sectionRefs.current.get(slug);
     if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const headerHeight = document.querySelector("body > header, header.sticky")?.getBoundingClientRect().height ?? 69;
+    const navHeight = quickNavRef.current?.getBoundingClientRect().height ?? 0;
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - headerHeight - navHeight - 16),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   }
 
   if (projects.length === 0) {
@@ -181,7 +189,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
 
       {/* Quick-nav: clickable pills that smooth-scroll to each section. */}
       {sections.length > 1 && (
-        <div className="model-card sticky z-20 mb-6 flex snap-x gap-1.5 overflow-x-auto p-2.5 backdrop-blur scrollbar-thin sm:flex-wrap sm:overflow-visible"
+        <div ref={quickNavRef} role="navigation" aria-label="Project categories" className="model-card sticky z-20 mb-6 flex snap-x gap-1.5 overflow-x-auto p-2.5 backdrop-blur scrollbar-thin sm:flex-wrap sm:overflow-visible"
           style={{ top: "var(--header-height)" }}>
           {sections.map(([cat, arr]) => {
             const slug = slugifyCategory(cat);
@@ -191,6 +199,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
                 key={cat}
                 type="button"
                 onClick={() => scrollToSection(slug)}
+                aria-current={active ? "location" : undefined}
                 className={cn(
                   "shrink-0 snap-start whitespace-nowrap rounded-md border px-2.5 py-1.5 font-mono text-xs transition-colors duration-200",
                   active
@@ -219,6 +228,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
               key={t}
               type="button"
               onClick={() => setActiveTag(activeTag === t ? null : t)}
+              aria-pressed={activeTag === t}
               className={cn(
                 "rounded-full border px-3 py-1 font-mono text-xs transition-colors duration-200",
                 activeTag === t

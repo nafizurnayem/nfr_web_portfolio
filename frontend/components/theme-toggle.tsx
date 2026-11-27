@@ -44,6 +44,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const busy = useRef(false);
+  const fallbackTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const current = (document.documentElement.getAttribute("data-theme") as Theme) || "dark";
@@ -65,7 +66,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       document.documentElement.setAttribute("data-theme", next);
     };
     query.addEventListener("change", onSystemChange);
-    return () => query.removeEventListener("change", onSystemChange);
+    return () => {
+      query.removeEventListener("change", onSystemChange);
+      window.clearTimeout(fallbackTimer.current);
+      document.documentElement.classList.remove("theme-switching");
+      document.documentElement.removeAttribute("data-theme-switching");
+    };
   }, []);
 
   const toggle = useCallback(() => {
@@ -96,7 +102,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       if (!reduceMotion) {
         busy.current = true;
         root.classList.add("theme-switching");
-        window.setTimeout(() => {
+        fallbackTimer.current = window.setTimeout(() => {
           root.classList.remove("theme-switching");
           busy.current = false;
         }, FALLBACK_MS + 60);
@@ -120,7 +126,18 @@ export function ThemeToggle({ className }: { className?: string }) {
     // continuous animations (the hero canvas) to stand down rather than burn
     // main-thread time rendering frames nobody sees.
     root.setAttribute("data-theme-switching", "");
-    const transition = doc.startViewTransition(commit);
+    const cleanup = () => {
+      root.removeAttribute("data-theme-switching");
+      busy.current = false;
+    };
+    let transition: ReturnType<NonNullable<ViewTransitionDocument["startViewTransition"]>>;
+    try {
+      transition = doc.startViewTransition(commit);
+    } catch {
+      commit();
+      cleanup();
+      return;
+    }
 
     transition.ready
       .then(() => {
@@ -142,13 +159,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       })
       .catch(() => {
         // A transition can be skipped (e.g. the tab is hidden). The attribute
-        // is already committed by then, so there is nothing to undo.
+        // update may still be pending; finished will settle after it runs.
       });
 
-    transition.finished.finally(() => {
-      root.removeAttribute("data-theme-switching");
-      busy.current = false;
-    });
+    // Handle rejection too: finally() would create an unhandled rejected
+    // promise when a browser aborts the transition during navigation.
+    transition.finished.then(cleanup, cleanup);
   }, [theme]);
 
   const isDark = theme === "dark";

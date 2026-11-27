@@ -2,19 +2,55 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { identity, navLinks } from "@/lib/identity";
 import { cn } from "@/lib/cn";
-import { SystemStatus } from "@/components/system-status";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
+  const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) setOpen(false);
+    previousPath.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/[0.07] bg-ink-950/70 backdrop-blur-md">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-line/[0.07] bg-ink-950/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-shell items-center justify-between px-5 py-3 sm:px-6 lg:px-8 2xl:px-12">
         <Link
           href="/"
@@ -30,19 +66,20 @@ export function SiteHeader() {
               {identity.name}
             </span>
             <span className="block whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-ink-300">
-              computer vision · ml
+              research · ai · iot
             </span>
           </span>
         </Link>
 
         <div className="flex items-center gap-1.5 lg:gap-4">
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
             {navLinks.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
               return (
                 <Link
                   key={l.href}
                   href={l.href}
+                  aria-current={active ? "page" : undefined}
                   data-cursor="hover"
                   className={cn(
                     "relative inline-flex min-h-[38px] cursor-pointer items-center rounded-md px-2 font-mono text-xs uppercase tracking-wider transition-colors duration-200 lg:px-3",
@@ -65,9 +102,6 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <span className="hidden h-4 w-px bg-surface/[0.14] xl:inline-block" />
-          <SystemStatus />
-
           {/* Always-visible conversion path. A visitor should never have to
               hunt for how to contact the person whose site they are on. */}
           <ThemeToggle />
@@ -81,9 +115,11 @@ export function SiteHeader() {
           </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           aria-label="Toggle menu"
           aria-expanded={open}
+          aria-controls="mobile-navigation"
           className="-mr-1 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border border-line/10 text-ink-100 transition-colors hover:border-accent/40 hover:text-accent-soft md:hidden"
           onClick={() => setOpen((v) => !v)}
         >
@@ -106,10 +142,13 @@ export function SiteHeader() {
       <AnimatePresence>
         {open && (
           <motion.nav
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
             key="mobile-nav"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
             className="overflow-hidden border-t border-line/[0.07] bg-ink-950/95 md:hidden"
           >
             <ul className="mx-auto flex max-w-shell flex-col gap-0.5 px-5 py-3">
@@ -119,6 +158,7 @@ export function SiteHeader() {
                   <li key={l.href}>
                     <Link
                       href={l.href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setOpen(false)}
                       className={cn(
                         "flex min-h-[44px] items-center rounded-md px-3 font-mono text-sm uppercase tracking-wider transition-colors",

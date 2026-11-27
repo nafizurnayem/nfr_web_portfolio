@@ -58,9 +58,10 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    const reduceMotion = window.matchMedia(
+    const motionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
-    ).matches;
+    );
+    let reduceMotion = motionQuery.matches;
 
     /**
      * The canvas cannot use Tailwind classes, so it reads the same CSS
@@ -89,19 +90,13 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
     readPalette();
 
     /** True while a theme switch is mid-flight. */
-    let switching = false;
+    let switching = document.documentElement.hasAttribute("data-theme-switching");
 
     const themeObserver = new MutationObserver(() => {
       readPalette();
       const nowSwitching = document.documentElement.hasAttribute("data-theme-switching");
-      if (nowSwitching === switching) return;
       switching = nowSwitching;
-      // Resume from a fresh timestamp, or the first frame back would integrate
-      // the whole paused interval and jump every pulse forward at once.
-      if (!switching && !reduceMotion && running && visible) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(draw);
-      }
+      syncAnimation();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -116,8 +111,28 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
     let pulses: Pulse[] = [];
     let frame = 0;
     let lastTime = performance.now();
-    let visible = true;
+    let documentVisible = document.visibilityState === "visible";
+    let onScreen = true;
     let running = true;
+
+    function canAnimate() {
+      return running && !reduceMotion && documentVisible && onScreen && !switching;
+    }
+
+    // One owner for the frame loop prevents duplicate loops when visibility,
+    // intersection, and theme observers fire in the same browser frame.
+    function syncAnimation() {
+      if (!canAnimate()) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        if (running && reduceMotion && documentVisible && onScreen && !switching) {
+          draw(performance.now());
+        }
+      } else if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(draw);
+      }
+    }
 
     /** Layer sizes appropriate to the current canvas width. */
     let layerSizes: number[] = LAYER_SIZES;
@@ -195,6 +210,7 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
     }
 
     function draw(time: number) {
+      frame = 0;
       const deltaSeconds = Math.min((time - lastTime) / 1000, 0.05);
       lastTime = time;
 
@@ -266,7 +282,7 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
       nodes.forEach((node) => {
         if (!reduceMotion) {
           // Decay toward a slow idle breathing baseline.
-          node.activation *= 0.965;
+          node.activation *= Math.pow(0.965, deltaSeconds * 60);
           const idle = 0.12 + 0.08 * Math.sin(time / 900 + node.phase);
           node.activation = Math.max(node.activation, idle);
         }
@@ -319,51 +335,42 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
         for (let i = 0; i < whole; i += 1) spawnPulse();
       }
 
-      if (running && !reduceMotion && visible && !switching) {
+      if (canAnimate()) {
         frame = requestAnimationFrame(draw);
       }
     }
 
     resize();
 
-    if (reduceMotion) {
-      // One static frame: the structure is still communicated, nothing moves.
-      draw(performance.now());
-    } else {
-      frame = requestAnimationFrame(draw);
-    }
+    syncAnimation();
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      if (reduceMotion) draw(performance.now());
+      syncAnimation();
     });
     resizeObserver.observe(canvas);
 
     function handleVisibility() {
-      const nowVisible = document.visibilityState === "visible";
-      if (nowVisible === visible) return;
-      visible = nowVisible;
-      if (visible && !reduceMotion && running) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(draw);
-      }
+      documentVisible = document.visibilityState === "visible";
+      syncAnimation();
     }
     document.addEventListener("visibilitychange", handleVisibility);
 
     // Stop drawing entirely once the hero has scrolled away.
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
-        const onScreen = entries[0]?.isIntersecting ?? true;
-        if (onScreen === visible) return;
-        visible = onScreen;
-        if (visible && !reduceMotion && running) {
-          lastTime = performance.now();
-          frame = requestAnimationFrame(draw);
-        }
+        onScreen = entries[0]?.isIntersecting ?? true;
+        syncAnimation();
       },
       { threshold: 0 }
     );
     intersectionObserver.observe(canvas);
+
+    function handleMotionPreference() {
+      reduceMotion = motionQuery.matches;
+      syncAnimation();
+    }
+    motionQuery.addEventListener("change", handleMotionPreference);
 
     return () => {
       running = false;
@@ -372,6 +379,7 @@ export function NeuralNetworkCanvas({ className }: { className?: string }) {
       themeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
+      motionQuery.removeEventListener("change", handleMotionPreference);
     };
   }, []);
 

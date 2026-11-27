@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MagneticCursor } from "@/components/magnetic-cursor";
 import { identity } from "@/lib/identity";
+import { MotionProvider } from "@/components/motion-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -90,7 +91,11 @@ function PersonJsonLd() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: identity.name,
-    jobTitle: identity.title,
+    jobTitle: "Research Intern",
+    worksFor: {
+      "@type": "Organization",
+      name: "Artificial Intelligence Research & Innovation Lab (AIRIL)",
+    },
     email: `mailto:${identity.email}`,
     url: siteUrl,
     address: {
@@ -110,6 +115,8 @@ function PersonJsonLd() {
       "Large Language Models",
       "Robotics",
       "Full-Stack Web Development",
+      "Battery State-of-Health Estimation",
+      "Internet of Things",
     ],
     sameAs: [
       identity.github,
@@ -155,13 +162,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="relative min-h-screen overflow-x-hidden bg-ink-950 text-ink-50 antialiased">
+      <body className="relative min-h-screen overflow-x-clip bg-ink-950 text-ink-50 antialiased">
+        <MotionProvider>
         {/* Ambient background layers. Kept subtle so body text stays at AA
             contrast; the film grain and vignette are deliberately faint. */}
         <div className="pointer-events-none fixed inset-0 -z-20 grid-overlay opacity-30" />
@@ -187,6 +196,7 @@ export default function RootLayout({
         </main>
         <SiteFooter />
         <PersonJsonLd />
+        </MotionProvider>
       </body>
     </html>
   );

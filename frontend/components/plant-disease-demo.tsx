@@ -9,6 +9,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 export function PlantDiseaseDemo() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestId = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -24,17 +25,18 @@ export function PlantDiseaseDemo() {
     };
   }, [previewUrl]);
 
+  useEffect(() => () => { requestId.current += 1; }, []);
+
   function pickFile(f: File | null) {
+    requestId.current += 1;
+    setLoading(false);
     setError(null);
     setResult(null);
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
-    if (!f) {
-      setFile(null);
-      return;
-    }
+    setFile(null);
+    setPreviewUrl(null);
+    // Allow selecting the same file again after clearing or a failed upload.
+    if (inputRef.current) inputRef.current.value = "";
+    if (!f) return;
     if (!ACCEPT.split(",").includes(f.type)) {
       setError("Please choose a JPEG, PNG, or WebP image.");
       return;
@@ -49,10 +51,14 @@ export function PlantDiseaseDemo() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    if (!file || loading) return;
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
+    setResult(null);
     const res = await submitPlantDiseaseDemo(file);
+    // A file change or clear invalidates the response from the previous image.
+    if (id !== requestId.current) return;
     setLoading(false);
     if (!res.ok) {
       setError(res.error || "Something went wrong.");
@@ -134,7 +140,7 @@ export function PlantDiseaseDemo() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
             disabled={!file || loading}

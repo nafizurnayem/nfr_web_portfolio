@@ -14,7 +14,8 @@
 - **Name:** Md Nafizur Nayem
 - **Email:** nfrnayem123@gmail.com
 - **Location:** Kuril, Dhaka, Bangladesh
-- **School:** AIUB (American International University, Bangladesh) — CSE student
+- **School:** AIUB (American International University, Bangladesh) — B.Sc. CSE, Sep 2022–present; CGPA 3.14/4.00
+- **Experience:** Research Intern at AIRIL, Oct 2026–present; ACES IT & Social Media Coordinator, Jan 2024–Aug 2026
 - **Primary focus:** Image Processing & Computer Vision (custom CNNs, OpenCV pipelines)
 - **Public title (identity.ts):** `Computer Vision & Machine Learning Engineer`
 - **Secondary:** AI/ML research, NLP & LLMs, Robotics (ESP32 / Arduino), Full-Stack Web
@@ -40,7 +41,7 @@
   cyan = inference/primary, violet = model internals/embeddings, green = passing metrics/live,
   amber = warnings. Fonts: Space Grotesk (display), Inter (body), JetBrains Mono (technical).
   Component classes (`.model-card`, `.metric`, `.tensor-chip`, `.layer-label`,
-  `.availability-banner`, `.text-neural`) live in `frontend/app/globals.css`.
+  `.text-neural`) live in `frontend/app/globals.css`.
   Body overlays (grid, radial fade, film grain, vignette) applied by `frontend/app/layout.tsx`.
   **Scanlines overlay was removed** — it read as retro-CRT rather than AI.
 
@@ -65,7 +66,7 @@
 - `frontend/components/capability-showcase.tsx` — the "What I can build for you" section.
   Split layout: capability list on the left, animated terminal on the right, **wired together** —
   selecting a capability replays `InferenceConsole` with that discipline's own transcript
-  (vision training / document extraction / API hardening), each with its own host and status bar.
+  (vision training / document extraction / API hardening), each with its own host.
   Built as a real **tablist** (`role="tab"` / `tabpanel"`, arrow-key + Home/End navigation,
   roving `tabIndex`), not styled divs. The console is remounted via `key={active.id}` so a
   selection change replays cleanly from the first line. Selection is marked by a left edge bar as
@@ -100,40 +101,19 @@
     shorter alternatives were measured and each broke parity at some other width.
   - Rotation pauses on hover and focus, when the tab is hidden, and when scrolled out of view;
     `prefers-reduced-motion` freezes it on the first phrase (WCAG 2.2.2).
-- `frontend/components/portrait-hero.tsx` — **the hero's right panel.** Owner's cut-out photo
-  (`frontend/public/nafiz.webp`, 960x2051, 128 KB) with a **scroll-driven alter-ego
-  transformation**: at rest it is the plain professional photograph; as the hero scrolls away it
-  crossfades to a solid black silhouette wearing a drawn cowl, backlit by a bright disc, with a
-  cold rim light. Driven by one `useScroll` progress value through a spring; every derived value
-  is `opacity` or `transform` only. The silhouette is the *same image* with a **static**
-  `filter: brightness(0) saturate(0)` — the source has an alpha channel, so that yields a clean
-  cutout. The filter is never animated (see the blur gotcha below). `ALTER_EGO_SRC` at the top of
-  the file swaps in a purpose-shot photograph if one is ever taken.
-  - `HEAD` is a percentage of the **visible crop**, not the source image: the frame is
-    `aspect-[1286/2200]` with `object-top`, so the bottom ~20% of the photo is never shown.
-  - **The earlier face/person-detection overlay was removed at the owner's request.**
-  - **A cape was built and removed.** The subject's silhouette (broad suit, arms at his sides)
-    fills the full width of the lower frame, so anything drawn behind him is entirely occluded —
-    it rendered nothing and still cost paint. Don't add one back without a photo shot in a pose
-    that leaves room for it.
-  - The cowl's brow band was also removed: mid-crossfade it read as a floating oval on a
-    still-visible face. The cowl now fades in only after the silhouette has formed (0.55-0.85).
-- `frontend/components/inference-console.tsx` — **moved out of the hero into the "What I can
-  build for you" section**, paired with a four-step explainer panel. Animated transcript of
-  a checkpoint load, layer summary, training run, and a softmax prediction. Numbers are
-  internally consistent with the potato-disease classifier. Skips the animation entirely
-  under `prefers-reduced-motion` and shows the finished transcript.
-- `frontend/components/capability-card.tsx` — the "what I can build for you" cards.
+- `frontend/components/portrait-hero.tsx` — static framed professional portrait with a single entry animation; the old alter-ego transformation is removed.
+- `frontend/components/inference-console.tsx` — animated, explicitly illustrative transcripts supplied by `CapabilityShowcase`; no GPU/metric footer or Python-version badge.
+- `frontend/lib/data/resume.ts` — public CV facts: formal experience, education/thesis, research, leadership, certifications, and selected project slugs.
+- `frontend/components/print-resume-button.tsx` — native Print / save PDF action for the web resume.
 - `frontend/components/project-card.tsx` — model card: poster, category, title, summary,
   tech chips, tags, then `details` / `code` / `live` actions. Hover changes colour only,
   never scale, so the grid never shifts under the pointer.
 - `frontend/components/project-poster.tsx` — procedural per-project artwork.
   `KIND_BY_CATEGORY` **must** match the seeded category strings exactly.
-- `frontend/components/skill-bar.tsx` — renders a skill as a softmax-style confidence row.
 - `frontend/components/contact-form.tsx` — hand-written zod resolver bridges zod into
   react-hook-form without `@hookform/resolvers`, so per-field schema messages actually appear.
 - `frontend/app/robots.ts`, `frontend/app/sitemap.ts` — SEO. The sitemap is generated from
-  live API data, so a newly seeded project appears without a code change.
+  the static public project snapshot and its actual repository timestamps.
 - `frontend/app/demos/loading.tsx`, `frontend/app/resume/loading.tsx` — the **only** two
   loading files. See the soft-404 gotcha below before adding another.
 
@@ -153,80 +133,66 @@ from `package.json` too.
 
 ---
 
-## Skills (currently 40, in `backend/app/db/seed.py::_ensure_skills`)
+## Projects (19 original, non-empty public GitHub repositories)
 
-Categories appear in this order on the home page (driven by `sort_order`):
+Verified against the public GitHub API and repository READMEs/file listings on 2026-11-28.
+Frontend source: `frontend/lib/data/projects.ts`; matching fresh-database seeds are in `backend/app/db/seed.py`.
+Original route slugs are preserved; Reverse Cloud, Virtual Game Controller, and the current portfolio were added.
+Four live-site checks returned HTTP 200; the school-results Streamlit URL returned a redirect.
 
-1. **Image Processing & CV** (9) — OpenCV, Pillow (PIL), Image Classification (CNN),
-   Object Detection (YOLO), Image Segmentation (U-Net), Image Filtering & Morphology,
-   Edge & Feature Detection, Image Augmentation (albumentations), Plant-Disease Detection
-2. **AI/ML & Data Science** (7) — PyTorch, TensorFlow, Keras, scikit-learn, Pandas, NumPy, Matplotlib
-3. **NLP & LLM** (5) — Hugging Face, OpenAI API, LangChain, spaCy, NLTK
-4. **Languages** (10) — Python, C++, C, Java, C#, JavaScript, TypeScript, HTML5, CSS3, MicroPython
-5. **Robotics & Hardware** (4) — Arduino, Raspberry Pi, Fusion 360, EasyEDA
-6. **Development Tools** (5) — VS Code, Jupyter, Google Colab, Git, GitHub
+| Slug | Title | Category | Home selection |
+|---|---|---|---|
+| `potato-disease-classification-cnn` | Potato Disease Classification — Custom CNN | Image Processing & Computer Vision | yes |
+| `images-to-pdf-converter` | Images to PDF Converter | Tools & Utilities |  |
+| `smart-lamp-document-scanner` | Smart Lamp — AI Document Digitization | Image Processing & Computer Vision | yes |
+| `model-testing-lab` | YOLOv8 Leaf Detection Experiments | AI/ML Research |  |
+| `school-result-gpa-engine` | School Result Processing & GPA Engine | AI/ML Research |  |
+| `esp32-smart-home-automation` | ESP32 Smart Home Automation | IoT & Robotics |  |
+| `remote-pc-power-on` | Remote PC Power-On Prototype | IoT & Robotics |  |
+| `agrobot-autonomous-farming` | AgroBot — Farming Robot Prototype | IoT & Robotics | yes |
+| `pico-assistant-pc-control` | Mini PC Assistant — Pico Assistant | IoT & Robotics | yes |
+| `smart-solar-power-management` | Smart Solar Power Management | IoT & Robotics |  |
+| `evershop-ecommerce` | EverShop — E-commerce Platform | Full-Stack Web |  |
+| `naf-portfolio-website` | Earlier Portfolio — Web Design Collection | Full-Stack Web |  |
+| `pharmashelf-expiry-audit` | PharmaShelf — Pharmacy Expiry Audit | Full-Stack Web |  |
+| `microjob-campus-marketplace` | MicroJob — Campus Freelance Marketplace | Full-Stack Web |  |
+| `restaurant-management-system` | Restaurant Management System | Academic / Coursework |  |
+| `webtech-coursework` | Web Technologies Coursework | Academic / Coursework |  |
+| `reverse-cloud` | Reverse Cloud — AI-Powered Services Platform | Full-Stack Web | yes |
+| `virtual-game-controller` | Virtual Game Controller | Image Processing & Computer Vision | yes |
+| `portfolio-web-application` | Portfolio Web Application | Full-Stack Web |  |
 
-Image Processing is the **primary focus** and is reflected in the headline, about card, resume
-"experience" section, and the home-page tagline.
+**Scope:** descriptions separate working features from planned autonomy, simulated payments, coursework, team contributions, and placeholder inference.
 
----
+**Artwork:** `/projects/potato-disease-chart.webp` is third-party artwork; its `image_credit` remains required. Other project posters are procedural.
 
-## Projects (16 total, all real GitHub repos; forks excluded)
+**Excluded:** forked repositories, the profile README, empty GitLabTask, and the nonexistent `project-simulator-group-1`.
 
-Verified reachable by `backend/scripts/check_links.py` — 19/19 links return 2xx/3xx.
-
-| Slug | Title | Category | Featured | Live |
-|---|---|---|---|---|
-| `potato-disease-classification-cnn` | Potato Disease Classification (Custom CNN) | Image Processing & CV | * | - |
-| `smart-lamp-document-scanner` | Smart Lamp Document Scanner | Image Processing & CV | * | - |
-| `images-to-pdf-converter` | Images -> PDF Converter | Image Processing & CV | * | - |
-| `model-testing-lab` | Model Testing Lab | AI/ML Research | | - |
-| `school-result-gpa-engine` | School Result Processing & GPA Engine | AI/ML Research | | streamlit |
-| `agrobot-autonomous-farming` | AgroBot - Autonomous Farming Operator | IoT & Robotics | * | - |
-| `pico-assistant-pc-control` | Pico Assistant - Desk & Remote PC Control | IoT & Robotics | * | - |
-| `esp32-smart-home-automation` | ESP32 Smart Home Automation | IoT & Robotics | * | - |
-| `smart-solar-power-management` | Smart Solar Power Management | IoT & Robotics | | - |
-| `remote-pc-power-on` | Remote PC Power-On | IoT & Robotics | | - |
-| `pharmashelf-expiry-audit` | PharmaShelf - Pharmacy Expiry Auditing | Full-Stack Web | * | vercel |
-| `evershop-ecommerce` | EverShop - E-Commerce Platform | Full-Stack Web | * | vercel |
-| `microjob-campus-marketplace` | Microjob - Campus Freelance Marketplace | Full-Stack Web | | - |
-| `naf-portfolio-website` | Earlier Portfolio Site | Full-Stack Web | | - |
-| `restaurant-management-system` | Restaurant Management System | Academic / Coursework | | - |
-| `webtech-coursework` | Web Technologies Coursework | Academic / Coursework | | - |
-
-**Project images:** `image_url` renders a real figure in place of the generated poster art
-(`components/project-poster.tsx` short-circuits when it is set); `image_credit` renders beneath
-it on the detail page. Only `potato-disease-classification-cnn` has one so far:
-`/projects/potato-disease-chart.webp` (1400x764, 222 KB, from a 3.3 MB JPEG in `Photos/`).
-**That chart is third-party** — Agricultural Research Center, 2022 — which is exactly why the
-`image_credit` column exists. Do not add third-party artwork without filling it in.
-
-**Removed:** `project-simulator-group-1` — its `github_url` was a hard 404; the repo
-does not exist on the account. Do not re-add it.
-
-**Forks intentionally excluded** (not the owner's work): FreeRDP, JohnTechFreeRDP,
-Dell-XPS-13-7390-macOS, ai_ml_data-science_roadmap, career-ops. The profile-readme
-repo (`nafizurnayem`) and the throwaway `GitLabTask` are also excluded.
-
-Category values are load-bearing: `frontend/components/project-poster.tsx`
-(`KIND_BY_CATEGORY`) and `frontend/components/projects-grid.tsx` (`CATEGORY_ORDER`)
-both key off these exact strings. Changing a category in `seed.py` without updating
-both files makes posters fall back to the generic artwork.
-
-Descriptions use markdown-lite sections in plain language:
-`## What it does` -> `## Why I built it` -> `## How it works` -> `## Key features`,
-optionally `## What I learned` / `## What's next`.
+Category strings must match `CATEGORY_ORDER` in `projects-grid.tsx` and `KIND_BY_CATEGORY` in `project-poster.tsx`.
 
 ---
 
-## Skills (54, in `backend/app/db/seed.py::_ensure_skills`)
+## Skills (72 across nine categories)
 
-Categories: Image Processing & CV (9), AI/ML & Data Science (7), NLP & LLM (5),
-Languages (10), Robotics & Hardware (7), Backend & Data (6), Frontend (5),
-Development Tools (5).
+Source: `frontend/lib/data/skills.ts`, with matching fresh-database seeds. Skills are
+supported by the November 2026 CVs or public repositories. `proficiency: 0` is an
+unrated API-contract placeholder, not a measured percentage; the UI shows names.
 
-Home-page ordering is controlled by `CATEGORY_PRIORITY` in `frontend/app/page.tsx`,
-not by `sort_order` alone.
+Categories: Image Processing & CV (5), AI/ML & Data Science (9), NLP & LLM (4),
+Languages (8), Robotics & Hardware (14), Backend & Data (9), Frontend (7),
+Development Tools (8), IT Support & Design (8).
+
+## Resume and private CV sources
+
+The five role-specific November CVs in `CV's/` supplied formal experience,
+education/CGPA, thesis, ongoing research, ACES leadership, and certification facts.
+Their embedded LinkedIn link retains the existing `-38055b335` suffix even though
+its printed label is shortened. Public facts live in `frontend/lib/data/resume.ts`.
+
+All source CVs and resume documents, including `frontend/public/resume.pdf`, are
+ignored. No CV binaries were tracked when this was checked. The `/resume` page
+has a Print / save PDF action and light print CSS, so deployments need no private
+CV file. Home/footer links target the web resume rather than the old static PDF.
 
 ---
 
@@ -256,6 +222,23 @@ Remove-Item backend\portfolio.db -Force
 ---
 
 ## Quirks / gotchas (learned the hard way)
+
+- **Keep body overflow clipped rather than hidden.** `overflow-x: hidden` creates
+  a scrolling ancestor and breaks viewport sticky positioning. The layout uses
+  `overflow-x-clip`; category jumps account for both sticky header heights.
+- **Use `lib/use-reduced-motion.ts` for render-time motion preferences.** Its
+  `useSyncExternalStore` server snapshot avoids hydration style mismatches. CSS
+  makes reveal text visible before hydration when reduced motion is requested;
+  `MotionProvider` also disables Framer Motion transform/layout animations.
+- **The hero canvas has one frame-loop owner.** Document visibility, intersection,
+  theme switching, and motion preferences are separate inputs. Theme changes
+  redraw the static reduced-motion canvas too.
+- **Upload responses belong to the selected file.** Selecting or clearing a demo
+  image invalidates pending results and clears the previous file before validating
+  its replacement. Object URL revocation lives in effect cleanup.
+- **Dev CSP must permit the fallback API origin.** `next.config.mjs` allows
+  `http://localhost:8000` in development for contact and demo requests. The header
+  status widget and its automatic health polling have been removed.
 
 - **`StaggeredWords` used to emit no whitespace between words.** The visual gap came from
   `mr-[0.25em]`, so it looked right but the accessible name was "MdNafizurNayem". It now renders a
@@ -421,6 +404,34 @@ Remove-Item backend\portfolio.db -Force
 ---
 
 ## Update log
+
+- **2026-11-28**: Refreshed the portfolio from all five updated CVs and the public
+  GitHub catalog: 19 original projects, 72 supported skills, real repository
+  timestamps, and matching fresh-database seeds. Added AIRIL internship, ACES
+  leadership, education/CGPA, thesis, ongoing research, and certifications. Updated
+  identity/about/capability content with explicitly illustrative console workflows.
+  Ignored the CV folder and CV/resume documents; replaced static PDF links with
+  the printable web resume. Removed the remaining featured badge on detail pages.
+  Validation: production build and TypeScript passed; all 51 browser tests passed
+  at 320–1920px. All 19 project pages returned 200, an unknown slug returned 404,
+  CV ignore rules and seed consistency passed, and the print action/layout passed
+  with no browser page errors. The shorter header subtitle fixes tablet overflow.
+
+- **2026-11-28**: Removed the requested availability banners across home/contact/
+  resume/footer, header online/build/clock widget, console GPU/metrics/line-count
+  footer and Python version label, and featured badges on project cards. Removed
+  unused status component, console status configuration, and banner CSS.
+
+- **2026-11-28**: Fixed reveal delays, motion preference hydration, touch-card tilt,
+  custom-cursor activation/centering/cleanup, sticky navigation and category scroll
+  offsets, Escape search shortcut, mobile-menu dismissal, theme-transition error
+  recovery, hero-canvas lifecycle/static redraw, stale demo uploads, and API CSP/
+  health-origin consistency. Added browser interaction regressions and optional
+  installed-Chrome selection for Playwright. Existing portfolio design retained.
+  Validation: production build and TypeScript passed; all 51 browser tests passed
+  against the production preview at widths 320–1920px; contrast checks passed in
+  both themes. Manual canvas lifecycle check passed with no page errors. Backend
+  health and demo-write requests were mocked in the applicable browser tests.
 
 > Append a one-liner each time you make a meaningful change. Newest entries at the top.
 

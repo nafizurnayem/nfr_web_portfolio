@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -15,11 +16,11 @@ import { cn } from "@/lib/cn";
  */
 const variants: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: {
+  visible: (delay: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
+    transition: { delay, duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  }),
 };
 
 export function Reveal({
@@ -31,14 +32,17 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      className={className}
-      initial="hidden"
+      className={cn("motion-reveal", className)}
+      initial={reduceMotion ? false : "hidden"}
+      animate={reduceMotion ? "visible" : undefined}
       whileInView="visible"
       viewport={{ once: true, margin: "-60px" }}
       variants={variants}
-      transition={{ delay }}
+      custom={reduceMotion ? 0 : delay}
     >
       {children}
     </motion.div>
@@ -69,21 +73,24 @@ export function StaggeredWords({
   duration?: number;
   delay?: number;
 }) {
+  const reduceMotion = useReducedMotion();
   const words = text.split(" ");
   return (
     <motion.span
-      className={cn("inline-block", className)}
-      initial="hidden"
+      className={cn("motion-reveal inline-block", className)}
+      initial={reduceMotion ? false : "hidden"}
+      animate={reduceMotion ? "visible" : undefined}
       whileInView="visible"
       viewport={{ once: true, margin: "-40px" }}
       variants={{
         hidden: {},
-        visible: { transition: { staggerChildren: stagger, delayChildren: delay } },
+        visible: { transition: { staggerChildren: reduceMotion ? 0 : stagger, delayChildren: reduceMotion ? 0 : delay } },
       }}
     >
       {words.map((word, i) => (
         <motion.span
           key={`${word}-${i}`}
+          data-reveal-word
           className={cn("mr-[0.25em] inline-block", wordClassName)}
           variants={{
             // Transform + opacity only — see the note on `variants` above.
@@ -95,7 +102,7 @@ export function StaggeredWords({
               y: "0em",
               scale: 1,
               transition: {
-                duration,
+                duration: reduceMotion ? 0 : duration,
                 // Gentle overshoot, so words settle with a little weight.
                 ease: [0.16, 1, 0.3, 1],
               },

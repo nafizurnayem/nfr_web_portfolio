@@ -4,10 +4,8 @@ import { fetchProjects } from "@/lib/api";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
 
 /**
- * Sitemap built from live API data, so a new project appears the moment it is
- * seeded. If the backend is unreachable `fetchProjects` returns an empty array
- * and the static routes are still emitted — a partial sitemap beats a build
- * failure.
+ * Sitemap built from the public project snapshot, including the repository's
+ * actual last-pushed timestamp. No backend connection is needed.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await fetchProjects();

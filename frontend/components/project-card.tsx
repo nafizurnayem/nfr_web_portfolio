@@ -55,14 +55,6 @@ function ArrowRightIcon({ className }: { className?: string }) {
   );
 }
 
-function StarIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden className={className}>
-      <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.35 6.19 20.4l1.11-6.47L2.6 9.35l6.5-.95L12 2.5Z" />
-    </svg>
-  );
-}
-
 /**
  * A project rendered as a model card: poster, identity strip, summary, tags,
  * then an action row. Hover changes colour and border only — never scale or
@@ -106,12 +98,6 @@ export function ProjectCard({
                   {project.title}
                 </h3>
               </div>
-              {project.featured && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-amber/30 bg-accent-amber/[0.08] px-2 py-0.5 font-mono text-[11px] text-accent-amber">
-                  <StarIcon />
-                  featured
-                </span>
-              )}
             </div>
 
             <p className="mt-2.5 line-clamp-3 px-1 text-sm leading-relaxed text-ink-200">

@@ -5,14 +5,13 @@
 export const identity = {
   name: "Md Nafizur Nayem",
   title: "Computer Vision & Machine Learning Engineer",
-  role: "AI/ML Engineer · Computer Vision · NLP & LLM",
+  role: "Research Intern at AIRIL · Computer Vision · Software & IoT",
   tagline:
-    "I build computer-vision systems end to end — training CNNs, writing the OpenCV pipelines that feed them, and shipping them behind APIs that hold up in production. Alongside that: NLP and LLM applications, and robotics on ESP32 and Raspberry Pi.",
+    "I’m a research intern at AIRIL and a CSE student at AIUB. I build computer vision tools, full-stack web applications, and connected devices. My current research explores battery health prediction and crop disease detection.",
   shortBio:
-    "CSE student at AIUB specialising in image processing and deep learning, with a track record of taking models from notebook to deployed service.",
+    "Research intern at AIRIL and CSE student at AIUB, working across machine learning, computer vision, full-stack development, and ESP32-based connected devices.",
   location: "Kuril, Dhaka, Bangladesh",
   email: "nfrnayem123@gmail.com",
-  availability: "Available for internships, research collaborations & freelance",
   github: "https://github.com/nafizurnayem",
   linkedin: "https://www.linkedin.com/in/nafizur-nayem-38055b335/",
   twitter: "https://x.com/NafizurNayem",
@@ -20,7 +19,7 @@ export const identity = {
   spotify: "https://open.spotify.com/user/31v4sdaoy5ypxohu5zlo7hnh65rm",
   scholar: "https://scholar.google.com/citations?user=zH1VbbAAAAAJ&hl=en",
   researchgate: "https://www.researchgate.net/profile/Md-Nayem-9?ev=hdr_xprf",
-  resumeUrl: "/resume.pdf",
+  resumeUrl: "/resume",
   initials: "MN",
 };
 

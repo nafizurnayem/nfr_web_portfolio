@@ -37,7 +37,6 @@ export default async function ProjectDetailPage({ params }: Props) {
           {project.tags.map((t) => (
             <span key={t} className="pill">#{t}</span>
           ))}
-          {project.featured && <span className="pill-accent">★ featured</span>}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {project.github_url && (

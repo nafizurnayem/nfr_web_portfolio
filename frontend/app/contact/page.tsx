@@ -18,19 +18,10 @@ export default function ContactPage() {
           Let&rsquo;s talk about your <span className="text-neural">project</span>
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-200">
-          Whether it&rsquo;s a vision model you need trained, an LLM feature you
-          want built properly, or a full product to ship — tell me what
+          Whether it&rsquo;s a computer vision tool, an AI feature, a web
+          application, or a connected-device project — tell me what
           you&rsquo;re working on and I&rsquo;ll tell you honestly whether I can
           help. I usually reply within a day.
-        </p>
-        <p className="mt-4">
-          <span className="availability-banner max-w-full text-[11px] sm:text-xs">
-            <span
-              className="status-dot bg-accent-green"
-              style={{ boxShadow: "0 0 8px rgba(74,222,128,0.9)" }}
-            />
-            {identity.availability}
-          </span>
         </p>
       </header>
 

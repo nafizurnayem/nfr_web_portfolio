@@ -22,12 +22,12 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("mt-16 sm:mt-20", className)}>
+    <section id={id} className={cn("portfolio-section", className)}>
       {(eyebrow || title || description) && (
         <header className="mb-6">
           {eyebrow && (
             <p className="layer-label">
-              <span className="text-accent">::</span> {eyebrow}
+              {eyebrow}
             </p>
           )}
           {title && (

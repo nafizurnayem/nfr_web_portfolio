@@ -64,8 +64,8 @@ function ratio(a, b) {
 let failures = 0;
 
 for (const [label, anchor] of [
-  ["dark", "--ink-950: 4 6 10"],
-  ["light", "--ink-950: 242 242 247"],
+  ["dark", "--ink-950: 20 27 25"],
+  ["light", "--ink-950: 247 247 240"],
 ]) {
   const block = blockFor(anchor);
   const bg = readVar(block, "--ink-950");

@@ -60,7 +60,7 @@ export function SiteFooter() {
                   className="cursor-pointer text-ink-100 transition-colors hover:text-accent-soft"
                   href={href}
                 >
-                  /{label}
+                  {label}
                 </Link>
               </li>
             ))}
@@ -70,7 +70,7 @@ export function SiteFooter() {
 
       <div className="border-t border-line/10">
         <div className="mx-auto flex max-w-shell flex-col gap-2 px-5 py-4 font-mono text-xs text-ink-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 2xl:px-12">
-          <span>Built with Next.js and FastAPI.</span>
+          <span>Thoughtfully researched. Purposefully built.</span>
           <span>© {new Date().getFullYear()} {identity.name}</span>
         </div>
       </div>

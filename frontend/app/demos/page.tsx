@@ -16,7 +16,7 @@ export default async function DemosPage() {
   const liveProjects = projects.filter((project) => project.live_url);
 
   return (
-    <div className="pt-6">
+    <div className="interior-page pt-6">
       <header className="mb-8">
         <p className="layer-label">
           <span className="text-accent">::</span> demos

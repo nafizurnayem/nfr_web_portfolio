@@ -66,7 +66,7 @@ export function SiteHeader() {
               {identity.name}
             </span>
             <span className="block whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-ink-300">
-              research · ai · iot
+              Engineer & researcher
             </span>
           </span>
         </Link>
@@ -88,7 +88,7 @@ export function SiteHeader() {
                       : "text-ink-200 hover:text-ink-50"
                   )}
                 >
-                  <span className="text-ink-300">/</span>
+
                   {l.label}
                   {active && (
                     <motion.span
@@ -111,7 +111,7 @@ export function SiteHeader() {
             data-cursor="hover"
             className="hidden min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/40 bg-accent/[0.10] px-3 font-mono text-xs text-accent-soft transition-colors duration-200 hover:border-accent/70 hover:bg-accent/[0.18] hover:text-accent md:inline-flex lg:px-4"
           >
-            hire me
+            Let’s talk ↗
           </Link>
 
         <button
@@ -167,7 +167,7 @@ export function SiteHeader() {
                           : "text-ink-200 hover:bg-surface/[0.06] hover:text-ink-50"
                       )}
                     >
-                      /{l.label}
+                      {l.label}
                     </Link>
                   </li>
                 );

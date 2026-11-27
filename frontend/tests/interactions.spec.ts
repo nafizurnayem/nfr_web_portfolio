@@ -45,7 +45,7 @@ test.describe("mobile navigation", () => {
     await expect(menu).toBeHidden();
 
     await toggle.click();
-    await menu.getByRole("link", { name: "/projects", exact: true }).click();
+    await menu.getByRole("link", { name: "projects", exact: true }).click();
     await expect(page).toHaveURL(/\/projects$/);
     await expect(menu).toBeHidden();
 
@@ -67,6 +67,7 @@ test.describe("mobile navigation", () => {
 });
 
 test("theme switches persist and recover when view transitions throw or reject", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("portfolio-theme")) localStorage.setItem("portfolio-theme", "dark"); });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
@@ -98,6 +99,7 @@ test("theme switches persist and recover when view transitions throw or reject",
 });
 
 test("normal theme wipes settle and remain usable across repeated switches", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("portfolio-theme")) localStorage.setItem("portfolio-theme", "dark"); });
   await page.goto("/");
   for (const next of ["light", "dark", "light"]) {
     await page.getByRole("button", { name: `Switch to ${next} mode` }).click();
@@ -108,18 +110,11 @@ test("normal theme wipes settle and remain usable across repeated switches", asy
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("reduced motion shows complete text, disables tilt, and redraws the static canvas on theme changes", async ({ page }) => {
+test("reduced motion keeps the editorial hero readable and disables tilt", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator("h1")).toContainText("Making machines");
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator("h1").getByText("Md", { exact: true })).toHaveCSS("opacity", "1");
-  const log = page.getByRole("log");
-  await expect(log).toContainText("python");
-  const canvas = page.locator("canvas");
-  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).not.toBe(before);
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme-switching");
   await expect(page.locator("html")).not.toHaveClass(/custom-cursor/);
 
   await page.goto("/projects");
@@ -129,18 +124,15 @@ test("reduced motion shows complete text, disables tilt, and redraws the static 
   await expect(card).toHaveCSS("transform", transform);
 });
 
-test("changing motion preferences restores the native cursor immediately", async ({ page }) => {
+test("portrait and project images load as bundled assets", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
-  await page.mouse.move(200, 200);
-  await expect(page.locator("html")).toHaveClass(/custom-cursor/);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator("html")).not.toHaveClass(/custom-cursor/);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.mouse.move(210, 210);
-  await expect(page.locator("html")).toHaveClass(/custom-cursor/);
-  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await expect(page.locator("html")).not.toHaveClass(/custom-cursor/);
+  const images = page.locator("main img");
+  expect(await images.count()).toBeGreaterThanOrEqual(2);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    await expect(image).toHaveAttribute("src", /\/_next\/static\/media\//);
+  }
 });
 
 const image = { name: "leaf.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jY1kAAAAASUVORK5CYII=", "base64") };

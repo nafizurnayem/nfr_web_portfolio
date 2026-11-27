@@ -3,7 +3,6 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { MagneticCursor } from "@/components/magnetic-cursor";
 import { identity } from "@/lib/identity";
 import { MotionProvider } from "@/components/motion-provider";
 
@@ -146,7 +145,7 @@ const THEME_INIT_SCRIPT = `
     var stored = localStorage.getItem('portfolio-theme');
     var theme = (stored === 'light' || stored === 'dark')
       ? stored
-      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      : 'light';
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -171,13 +170,6 @@ export default function RootLayout({
       </head>
       <body className="relative min-h-screen overflow-x-clip bg-ink-950 text-ink-50 antialiased">
         <MotionProvider>
-        {/* Ambient background layers. Kept subtle so body text stays at AA
-            contrast; the film grain and vignette are deliberately faint. */}
-        <div className="pointer-events-none fixed inset-0 -z-20 grid-overlay opacity-30" />
-        <div className="pointer-events-none fixed inset-0 -z-10 radial-fade" />
-        <div className="pointer-events-none fixed inset-0 z-[60] film-grain" />
-        <div className="pointer-events-none fixed inset-0 z-[59] vignette" />
-
         {/* Keyboard users get a way past the nav on every page. */}
         <a
           href="#main-content"
@@ -186,7 +178,6 @@ export default function RootLayout({
           Skip to content
         </a>
 
-        <MagneticCursor />
         <SiteHeader />
         <main
           id="main-content"

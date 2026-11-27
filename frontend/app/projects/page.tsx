@@ -15,7 +15,7 @@ export default async function ProjectsPage() {
   const categoryCount = new Set(projects.map((p) => p.category)).size;
 
   return (
-    <div className="pt-6">
+    <div className="interior-page pt-6">
       <header className="mb-8 flex flex-col items-stretch gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="layer-label">

@@ -31,7 +31,7 @@ export function PortraitHero() {
         style={{ background: "var(--portrait-glow)" }}
       />
 
-      <div className="glass-panel relative overflow-hidden rounded-[28px]">
+      <div className="glass-panel relative overflow-hidden rounded-[12px]">
         <div aria-hidden className="pointer-events-none absolute inset-0 dot-grid opacity-30" />
 
         {/* Caption strip */}
@@ -46,7 +46,7 @@ export function PortraitHero() {
           <span className="text-ink-300">{identity.initials}</span>
         </div>
 
-        <div className="relative aspect-[1286/2200] w-full overflow-hidden">
+        <div className="relative aspect-[4/5] w-full overflow-hidden">
           <Image
             // 960x2051 WebP (128 KB) derived from the 1286x2747 original. The
             // frame never renders wider than ~460 CSS px, so this covers a 2x
